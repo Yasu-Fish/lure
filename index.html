@@ -117,7 +117,11 @@
       max-height: 92vh;
       object-fit: contain;
       object-position: center;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    /* ピンクベリーチャート拡大表示時のサイズ調整 */
+    .hero-bg.scale-down {
+      transform: scale(0.84);
     }
 
     /* 拡大画像の上に表示されるルアー名ラベル */
@@ -275,6 +279,10 @@
       height: 100%;
       object-fit: contain;
       object-position: center;
+    }
+    /* ピンクベリーチャートのサムネイルサイズ合わせ */
+    .color-swatch img.scale-down {
+      transform: scale(0.84);
     }
 
     .color-fallback-box {
@@ -451,7 +459,7 @@
 
       <h2 class="section-title">LUKIA 70 COLOR VARIATION</h2>
       <div class="color-grid">
-        <div class="color-card" onclick="selectColor('LUKIA_70_color1.jpg', 'LUKIA 70');">
+        <div class="color-card" onclick="selectColor('LUKIA_70_color1.jpg', 'LUKIA 70', false);">
           <div class="color-swatch">
             <img src="LUKIA_70_color1.jpg" alt="オレンジバックイエロー" onerror="this.onerror=null; if(this.src.indexOf('.jpg')!==-1){this.src=this.src.replace('.jpg','.JPG');}else{this.style.display='none'; this.nextElementSibling.style.display='flex';}">
             <div class="color-fallback-box" style="background: linear-gradient(135deg, #f97316, #eab308);">オレンジバックイエロー</div>
@@ -587,7 +595,7 @@
           { name: 'オレンジバックイエロー', img: 'AMY_Slim_c6.jpg', altImg: 'AMY_Slim_c6.JPG', bg: 'linear-gradient(135deg, #f97316, #eab308)' },
           { name: 'ブラックピンク', img: 'AMY_Slim_c7.jpg', altImg: 'AMY_Slim_c7.JPG', bg: 'linear-gradient(135deg, #18181b, #ec4899)' },
           { name: 'ピンクヘッド', img: 'AMY_Slim_c8.jpg', altImg: 'AMY_Slim_c8.JPG', bg: 'linear-gradient(135deg, #ec4899, #f8fafc)' },
-          { name: 'ピンクベリーチャート', img: 'AMY_Slim_c9.jpg', altImg: 'AMY_Slim_c9.JPG', bg: 'linear-gradient(135deg, #ec4899, #a3e635)' }
+          { name: 'ピンクベリーチャート', img: 'AMY_Slim_c9.jpg', altImg: 'AMY_Slim_c9.JPG', scaleDown: true, bg: 'linear-gradient(135deg, #ec4899, #a3e635)' }
         ],
         slim110Colors: [
           { name: 'アーバングリーン', img: 'AMY_110slim_c1.jpg', altImg: 'AMY_110slim_c1.JPG', bg: 'linear-gradient(135deg, #22c55e, #15803d)' },
@@ -633,7 +641,7 @@
         if (activeBtn) activeBtn.classList.add('active');
       }
 
-      changeMainImage(data.imgSrc, null);
+      changeMainImage(data.imgSrc, null, false);
 
       var fallback = document.getElementById('hero-fallback');
       if (fallback) {
@@ -664,13 +672,15 @@
           var card = document.createElement('div');
           card.className = 'color-card';
           var targetImage = col.detailImg || col.img;
-          card.onclick = function() { selectColor(targetImage, data.displayTitle); };
+          var isScaleDown = !!col.scaleDown;
+          card.onclick = function() { selectColor(targetImage, data.displayTitle, isScaleDown); };
           
           var altImgAttr = col.altImg ? 'if(\'' + col.altImg + '\'){this.src=\'' + col.altImg + '\';}else{' : '{';
+          var imgClass = isScaleDown ? ' class="scale-down"' : '';
           
           card.innerHTML = 
             '<div class="color-swatch">' +
-              '<img src="' + col.img + '" alt="' + col.name + '" onerror="this.onerror=null; ' + altImgAttr + 'this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';}">' +
+              '<img src="' + col.img + '"' + imgClass + ' alt="' + col.name + '" onerror="this.onerror=null; ' + altImgAttr + 'this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';}">' +
               '<div class="color-fallback-box" style="background:' + col.bg + ';">' + col.name + '</div>' +
             '</div>' +
             '<div class="color-name">' + col.name + '</div>';
@@ -697,12 +707,15 @@
           (function(col) {
             var card = document.createElement('div');
             card.className = 'color-card';
+            var isScaleDown = !!col.scaleDown;
             
-            card.onclick = function() { selectColor(col.img, 'AMY 95 Slim'); };
+            card.onclick = function() { selectColor(col.img, 'AMY 95 Slim', isScaleDown); };
+            
+            var imgClass = isScaleDown ? 'slim-img scale-down' : 'slim-img';
             
             card.innerHTML = 
               '<div class="color-swatch">' +
-                '<img src="' + col.img + '" class="slim-img" alt="' + col.name + '" onerror="this.onerror=null; if(\''+col.altImg+'\'){this.src=\''+col.altImg+'\';} else {this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';}">' +
+                '<img src="' + col.img + '" class="' + imgClass + '" alt="' + col.name + '" onerror="this.onerror=null; if(\''+col.altImg+'\'){this.src=\''+col.altImg+'\';} else {this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';}">' +
                 '<div class="color-fallback-box" style="background:' + col.bg + ';">' + col.name + '</div>' +
               '</div>' +
               '<div class="color-name">' + col.name + '</div>';
@@ -719,12 +732,15 @@
             (function(col) {
               var card = document.createElement('div');
               card.className = 'color-card';
+              var isScaleDown = !!col.scaleDown;
               
-              card.onclick = function() { selectColor(col.img, 'AMY 110 Slim'); };
+              card.onclick = function() { selectColor(col.img, 'AMY 110 Slim', isScaleDown); };
+              
+              var imgClass = isScaleDown ? 'slim-img scale-down' : 'slim-img';
               
               card.innerHTML = 
                 '<div class="color-swatch">' +
-                  '<img src="' + col.img + '" class="slim-img" alt="' + col.name + '" onerror="this.onerror=null; if(\''+col.altImg+'\'){this.src=\''+col.altImg+'\';} else {this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';}">' +
+                  '<img src="' + col.img + '" class="' + imgClass + '" alt="' + col.name + '" onerror="this.onerror=null; if(\''+col.altImg+'\'){this.src=\''+col.altImg+'\';} else {this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';}">' +
                   '<div class="color-fallback-box" style="background:' + col.bg + ';">' + col.name + '</div>' +
                 '</div>' +
                 '<div class="color-name">' + col.name + '</div>';
@@ -738,14 +754,14 @@
       }
     }
 
-    function selectColor(imageSrc, lureLabel) {
-      changeMainImage(imageSrc, lureLabel);
+    function selectColor(imageSrc, lureLabel, isScaleDown) {
+      changeMainImage(imageSrc, lureLabel, isScaleDown);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function changeMainImage(imageSrc, lureLabel) {
+    function changeMainImage(imageSrc, lureLabel, isScaleDown) {
       var heroImg = document.getElementById('hero-img');
       var lureTitle = document.getElementById('hero-lure-title');
       if (!heroImg) return;
@@ -758,6 +774,11 @@
       }
 
       setTimeout(function() {
+        if (isScaleDown) {
+          heroImg.classList.add('scale-down');
+        } else {
+          heroImg.classList.remove('scale-down');
+        }
         heroImg.src = imageSrc;
         heroImg.style.display = 'block';
         heroImg.style.opacity = '1';
